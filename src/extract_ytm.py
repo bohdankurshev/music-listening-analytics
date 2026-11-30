@@ -21,7 +21,7 @@ OUTPUT_PATH = PROCESSED_DIR / "stg_ytm_history.csv"
 RAW_FIELDS = ["header", "title", "titleUrl", "time", "subtitles"]  # nothing else is loaded
 YTM_HEADER = "YouTube Музика"
 YTM_HOST = "music.youtube.com"
-TITLE_PREFIX = "Ви дивилися "  # "You watched " in the Ukrainian export
+TITLE_PREFIX = "Ви дивилися відео "  # "You watched video " in the Ukrainian export
 TOPIC_SUFFIX = " - Topic"      # auto-generated artist channels: "<Artist> - Topic"
 DEDUP_KEY = ["played_at_utc", "video_id"]
 

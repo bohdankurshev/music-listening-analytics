@@ -21,7 +21,7 @@ Raw files are personal data: git-ignored, never print raw rows. Full model: docs
 
 **YouTube Music**: `data/raw/youtube_takeout/історія переглядів.json` (Google Takeout watch history, 120k records, Ukrainian-localized). Ignore `історія пошуку.json`.
 - 1,679 YouTube Music records: header == "YouTube Музика" (titleUrl host music.youtube.com), mostly Jul-Oct 2026. All other records (header "YouTube") are regular YouTube and are excluded.
-- title = `Ви дивилися <track title>`, titleUrl = `https://music.youtube.com/watch?v=<video_id>`, time = START of playback, UTC (ISO 8601).
+- title = `Ви дивилися відео <track title>`, titleUrl = `https://music.youtube.com/watch?v=<video_id>`, time = START of playback, UTC (ISO 8601).
 - subtitles[0].name = channel name, usually `<Artist> - Topic`. 14 records have no subtitles (removed videos).
 - No duration, skip, shuffle or album.
 
