@@ -13,6 +13,14 @@ End-to-end analysis of my own music listening history across Spotify and YouTube
 ## Architecture
 Raw JSON exports -> Python (extract, validate) -> PostgreSQL (`staging` -> `core` star schema -> views) -> Power BI
 
+## Excluded artists
+Left out of the report:
+1. Artists from Russia and Belarus.
+2. Russian-language music of non-Ukrainian artists from any country, whatever their position on the war (Max Korzh, Скриптонит, kizaru). Artists with an unknown country and Russian-language titles are left out too.
+3. Non-Russian artists who took Russia's side in the war (Ani Lorak).
+
+Ukrainian artists stay, even if they sang in Russian (Время и Стекло, Потап и Настя, DOROFEEVA). The rest of world music (K-pop, US rap, etc.) is not affected. No rows are deleted: `core` keeps everything, the `mart` views that Power BI reads hide the excluded artists. Every decision that does not come from the MusicBrainz country is in `data/reference/artist_overrides.csv` with its reason and source; details in [docs/artist_enrichment.md](docs/artist_enrichment.md).
+
 ## Stack
 Python (Pandas, SQLAlchemy), PostgreSQL, Power BI, Git
 

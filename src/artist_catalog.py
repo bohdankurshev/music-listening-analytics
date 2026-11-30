@@ -15,6 +15,8 @@ REFERENCE_DIR = ROOT / "data" / "reference"
 REVIEW_DIR = ROOT / "data" / "review"
 ALIASES_PATH = REFERENCE_DIR / "artist_aliases.csv"
 ALIAS_COLUMNS = ["alias_name", "canonical_name", "rule"]
+TITLE_FIXES_PATH = PROCESSED_DIR / "stg_ytm_title_fixes.csv"
+TITLE_FIX_COLUMNS = ["artist_name", "track_name", "new_artist_name", "new_track_name", "rule"]
 QUALIFIED_MS = 30_000
 
 
@@ -52,6 +54,31 @@ def apply_aliases(plays: pd.DataFrame, aliases: pd.DataFrame) -> pd.DataFrame:
     plays = plays.copy()
     canonical = plays["artist_norm"].map(mapping)  # NaN where the name is not an alias
     plays["artist_name"] = canonical.fillna(plays["artist_name"])
+    plays["artist_norm"] = normalize_name(plays["artist_name"])
+    return plays
+
+
+def read_title_fixes(path: Path = TITLE_FIXES_PATH) -> pd.DataFrame:
+    """YouTube Music title fixes from src/clean_ytm_titles.py; an empty frame if not built yet."""
+    if not path.exists():
+        return pd.DataFrame(columns=TITLE_FIX_COLUMNS, dtype="str")
+    return pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8")
+
+
+def apply_title_fixes(plays: pd.DataFrame, fixes: pd.DataFrame) -> pd.DataFrame:
+    """Give YouTube Music plays the artist and title found in the video title, as the SQL step does.
+
+    Run before apply_aliases(): the fixes are keyed by the staging spelling (channel name, video title).
+    """
+    key = ["artist_name", "track_name"]
+    fix = fixes.drop_duplicates(key).set_index(key)
+    # a MultiIndex of (artist, title) per play, so isin() and reindex() match both columns at once
+    pairs = pd.MultiIndex.from_frame(plays[key])
+    hit = pairs.isin(fix.index) & (plays["service"] == "YouTube Music").to_numpy()
+    new = fix.reindex(pairs[hit])
+    plays = plays.copy()
+    plays.loc[hit, "artist_name"] = new["new_artist_name"].to_numpy()
+    plays.loc[hit, "track_name"] = new["new_track_name"].to_numpy()
     plays["artist_norm"] = normalize_name(plays["artist_name"])
     return plays
 

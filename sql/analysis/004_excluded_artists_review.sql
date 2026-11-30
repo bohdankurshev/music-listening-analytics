@@ -1,4 +1,4 @@
--- Purpose: artists excluded as RU, plus RU artists kept by an override, for manual review, sorted by streams (PostgreSQL)
+-- Purpose: excluded artists, plus RU/BY artists kept by an override, for manual review, sorted by streams (PostgreSQL)
 -- Streams = Spotify plays >= 30 s + all YouTube Music plays (same rule as the Power BI measure [Streams])
 WITH plays AS (
     SELECT f.artist_key,
@@ -43,5 +43,5 @@ JOIN plays AS p
 LEFT JOIN mb AS m
   ON m.artist_name_normalized = a.artist_name_normalized
 WHERE a.is_excluded
-   OR m.mb_country_code = 'RU'
+   OR m.mb_country_code IN ('RU', 'BY')
 ORDER BY a.is_excluded DESC, p.streams DESC, p.plays DESC, a.artist_name;

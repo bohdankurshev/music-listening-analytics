@@ -86,6 +86,16 @@ SET artist_key = m.canonical_key
 FROM alias_map AS m
 WHERE f.artist_key = m.alias_key;
 
+-- a canonical track without an album (YouTube Music) takes the album the alias track knows (Spotify)
+UPDATE core.dim_track AS ct
+SET album_name = alias_track.album_name
+FROM track_map AS tm
+JOIN core.dim_track AS alias_track
+  ON alias_track.track_key = tm.alias_track_key
+WHERE ct.track_key = tm.canonical_track_key
+  AND ct.album_name = 'Unknown'
+  AND alias_track.album_name <> 'Unknown';
+
 -- 8. Merged alias tracks and artists have no facts left (the foreign keys would stop the delete otherwise)
 DELETE FROM core.dim_track AS t
 USING track_map AS tm

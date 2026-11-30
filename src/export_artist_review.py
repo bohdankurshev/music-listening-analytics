@@ -1,9 +1,10 @@
-"""Step 4: RU artists for review -> data/review/ru_artists_for_review.csv
+"""Step 4: excluded artists for review -> data/review/ru_artists_for_review.csv
 
 Runs sql/analysis/004_excluded_artists_review.sql against PostgreSQL
-(credentials from .env) and writes the artists excluded as RU, plus RU artists
-kept by an override, sorted by streams. To change a decision, edit
-data/reference/artist_overrides.csv and re-run sql/dml/006 and 007.
+(credentials from .env) and writes the excluded artists (RU/BY, Russian-language
+non-Ukrainian, sided with Russia), plus RU/BY artists kept by an override,
+sorted by streams. To change a decision, edit data/reference/artist_overrides.csv
+and re-run sql/dml/006 and 007.
 
 Run from the project root:  python src/export_artist_review.py
 """
@@ -45,7 +46,7 @@ def main() -> None:
     rows = [
         check("Rows written", f"{len(review):,}"),
         check("  excluded", f"{len(excluded):,}"),
-        check("  kept by an override although MusicBrainz says RU", f"{len(review) - len(excluded):,}"),
+        check("  kept by an override although MusicBrainz says RU/BY", f"{len(review) - len(excluded):,}"),
         check("Excluded artists in dim_artist = excluded rows", f"{int(totals['excluded_artists']):,}",
               int(totals["excluded_artists"]) == len(excluded)),
         check("Streams of excluded artists", f"{int(excluded['streams'].sum()):,} of {int(totals['streams']):,} "

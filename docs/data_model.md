@@ -130,7 +130,7 @@ erDiagram
 | fact_streams | play, from either service | `source_item_id` = Spotify URI or YouTube `video_id` |
 | dim_service | service | Spotify, YouTube Music |
 | dim_artist | `artist_name_normalized` | the normalized name is used to match artists across platforms; channel aliases are merged, country / type / genre come from MusicBrainz, see [artist_enrichment.md](artist_enrichment.md) |
-| dim_track | `(artist_name_normalized, track_name_normalized)` | the same song with several Spotify URIs, or on both services, becomes one track |
+| dim_track | `(artist_name_normalized, track_name_normalized)` | the same song with several Spotify URIs, or on both services, becomes one track; YouTube Music video titles are cleaned first (service tails, `Artist - Title`), see [artist_enrichment.md](artist_enrichment.md) |
 | dim_device | device | Android, Windows, Web Player, Unknown |
 | dim_date | Kyiv calendar day | built from `played_at_utc` converted to Europe/Kyiv |
 | dim_time | Kyiv hour | night 0-5, morning 6-11, afternoon 12-17, evening 18-23 |

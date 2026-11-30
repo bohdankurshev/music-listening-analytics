@@ -1,8 +1,9 @@
 """Step 3: MusicBrainz artist enrichment -> data/processed/stg_musicbrainz_artists.csv
 
-For every artist in the staging CSVs (after data/reference/artist_aliases.csv)
-the script searches MusicBrainz for the exact name and keeps a candidate only
-if its name or one of its aliases equals ours (case-insensitive); everything
+For every artist in the staging CSVs (after the YouTube Music title fixes and
+data/reference/artist_aliases.csv) the script searches MusicBrainz for the
+exact name and keeps a candidate only if its name or one of its aliases
+equals ours (case-insensitive); everything
 else is not_found. A match gives the country (ISO code + English name, for the
 map), type, begin year and the main genre tag.
 
@@ -35,7 +36,8 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
-from artist_catalog import REVIEW_DIR, apply_aliases, artist_catalog, normalize_name, read_aliases, read_plays
+from artist_catalog import (REVIEW_DIR, apply_aliases, apply_title_fixes, artist_catalog, normalize_name, read_aliases,
+                            read_plays, read_title_fixes)
 from common import PROCESSED_DIR, ROOT, check, print_table, stop_if_failed
 
 API_URL = "https://musicbrainz.org/ws/2"
@@ -335,7 +337,9 @@ def main() -> None:
     user_agent = os.getenv("MUSICBRAINZ_USER_AGENT") or DEFAULT_USER_AGENT
     log.info("start, User-Agent: %s", user_agent)
 
-    catalog = artist_catalog(apply_aliases(read_plays(), read_aliases())).reset_index(drop=True)
+    # artists as core has them: YouTube Music title fixes (src/clean_ytm_titles.py) first, then aliases
+    plays = apply_title_fixes(read_plays(), read_title_fixes())
+    catalog = artist_catalog(apply_aliases(plays, read_aliases())).reset_index(drop=True)
     mb = MusicBrainz(user_agent)
     genres = genre_names(mb)
     log.info("%d artists to enrich, %d genre names", len(catalog), len(genres))

@@ -15,4 +15,4 @@ ALTER TABLE core.dim_artist
 COMMENT ON COLUMN core.dim_artist.country IS 'English country name (MusicBrainz or artist_overrides.csv); NULL if unknown';
 COMMENT ON COLUMN core.dim_artist.country_code IS 'ISO 3166-1 alpha-2 code; NULL if unknown';
 COMMENT ON COLUMN core.dim_artist.country_source IS 'country, area, area_parent, begin_area (MusicBrainz) or override';
-COMMENT ON COLUMN core.dim_artist.is_excluded IS 'true = left out of the mart views (country RU unless overridden)';
+COMMENT ON COLUMN core.dim_artist.is_excluded IS 'true = left out of the mart views: country RU or BY, Russian-language non-Ukrainian artist or sided with Russia (artist_overrides.csv)';

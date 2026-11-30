@@ -1,6 +1,8 @@
--- Purpose: fill dim_artist from MusicBrainz and manual overrides, flag RU artists as excluded (PostgreSQL)
--- Run after 006_load_musicbrainz_artists.sql (cleaning in 004 and 005 comes first). Re-runnable: every run starts from empty columns.
+-- Purpose: fill dim_artist from MusicBrainz and manual overrides, flag excluded artists (PostgreSQL)
+-- Run after 006_load_musicbrainz_artists.sql (cleaning in 004, 009 and 005 comes first). Re-runnable: every run starts from empty columns.
 -- Priority: data/reference/artist_overrides.csv > MusicBrainz. Excluded artists are not deleted: the mart views hide them.
+-- Excluded: artists from Russia or Belarus (country RU / BY); Russian-language non-Ukrainian artists and artists who
+-- sided with Russia are set by hand (is_excluded = true in the override file, with the reason and source).
 
 BEGIN;
 
@@ -47,12 +49,12 @@ SET country_code   = COALESCE(o.country_code, a.country_code),
 FROM ovr AS o
 WHERE a.artist_name_normalized = o.artist_name_normalized;
 
--- 4. Exclusion: explicit is_excluded in the overrides, otherwise country RU
+-- 4. Exclusion: explicit is_excluded in the overrides, otherwise country RU or BY
 WITH flags AS (
     SELECT a.artist_key,
-           COALESCE(o.is_excluded, a.country_code = 'RU', false) AS is_excluded,
+           COALESCE(o.is_excluded, a.country_code IN ('RU', 'BY'), false) AS is_excluded,
            CASE WHEN o.is_excluded IS NOT NULL THEN 'override: ' || COALESCE(o.note, '')
-                ELSE 'country RU (' || COALESCE(a.country_source, '?') || ')'
+                ELSE 'country ' || COALESCE(a.country_code, '?') || ' (' || COALESCE(a.country_source, '?') || ')'
            END AS reason
     FROM core.dim_artist AS a
     LEFT JOIN staging.stg_artist_overrides AS o
