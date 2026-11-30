@@ -1,6 +1,6 @@
 # Data model
 
-`data/raw` (JSON) → `src/extract_*.py` → `data/processed/*.csv` → PostgreSQL `staging` → `core` (star schema) → views → Power BI.
+`data/raw` (JSON) → `src/extract_*.py` → `data/processed/*.csv` → PostgreSQL `staging` → `core` (star schema) → views (`mart`) → Power BI.
 
 All timestamps are stored in UTC (`timestamptz`). Dates and hours are converted to Europe/Kyiv only when the core keys and views are built.
 
@@ -37,7 +37,7 @@ Built by `src/extract_ytm.py` from `історія переглядів.json`.
 | Column | Type | Rule |
 |---|---|---|
 | played_at_utc | timestamptz | `time` (start of playback) |
-| track_name | text | `title` without the leading `Ви дивилися ` |
+| track_name | text | `title` without the leading `Ви дивилися відео ` |
 | artist_name | text | `channel_name` without a trailing ` - Topic` |
 | channel_name | text | `subtitles[0].name` |
 | is_topic_channel | boolean | whether the channel name ended with ` - Topic` |
@@ -86,7 +86,16 @@ erDiagram
         int artist_key PK
         text artist_name
         text artist_name_normalized "lowercase, trimmed"
-        text country "MusicBrainz, nullable"
+        text country "English name, MusicBrainz or override, nullable"
+        text country_code "ISO 3166-1 alpha-2, nullable"
+        text country_source
+        text artist_type "Person, Group ..."
+        smallint begin_year
+        text genre "main MusicBrainz genre tag"
+        uuid mbid
+        text mb_status "matched, ambiguous, not_found"
+        boolean is_excluded "true = hidden in mart views"
+        text exclusion_reason
     }
     dim_track {
         int track_key PK
@@ -120,8 +129,8 @@ erDiagram
 |---|---|---|
 | fact_streams | play, from either service | `source_item_id` = Spotify URI or YouTube `video_id` |
 | dim_service | service | Spotify, YouTube Music |
-| dim_artist | `artist_name_normalized` | the normalized name is used to match artists across platforms; `country` comes later from MusicBrainz |
-| dim_track | `(artist_name_normalized, track_name_normalized)` | the same song with several Spotify URIs, or on both services, becomes one track |
+| dim_artist | `artist_name_normalized` | the normalized name is used to match artists across platforms; channel aliases are merged, country / type / genre come from MusicBrainz, see [artist_enrichment.md](artist_enrichment.md) |
+| dim_track | `(artist_name_normalized, track_name_normalized)` | the same song with several Spotify URIs, or on both services, becomes one track; YouTube Music video titles are cleaned first (service tails, `Artist - Title`), see [artist_enrichment.md](artist_enrichment.md) |
 | dim_device | device | Android, Windows, Web Player, Unknown |
 | dim_date | Kyiv calendar day | built from `played_at_utc` converted to Europe/Kyiv |
 | dim_time | Kyiv hour | night 0-5, morning 6-11, afternoon 12-17, evening 18-23 |
